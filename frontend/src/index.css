@@ -1,0 +1,114 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Premium typography scale */
+h1 { @apply text-2xl font-bold tracking-tight; }
+h2 { @apply text-xl font-semibold tracking-tight; }
+h3 { @apply text-base font-semibold; }
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Body + safe-area insets */
+body {
+  margin: 0;
+  min-height: 100vh;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@layer components {
+  /* === Premium Glass Card === */
+  .glass {
+    @apply bg-white/75 dark:bg-navy-900/70 backdrop-blur-xl border border-white/20 dark:border-navy-700/50 shadow-glass;
+  }
+  .glass-card {
+    @apply glass rounded-2xl p-5;
+  }
+  .glass-nav {
+    @apply bg-white/80 dark:bg-navy-900/75 backdrop-blur-xl border-b border-white/20 dark:border-navy-700/50;
+  }
+
+  /* === Button Variants (premium) === */
+  .btn-primary {
+    @apply bg-navy-800 dark:bg-navy-900 hover:bg-navy-900 dark:hover:bg-navy-900 text-white font-semibold rounded-xl transition-all duration-200 active:scale-95 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500;
+  }
+  .btn-teal {
+    @apply bg-teal-500 hover:bg-teal-600 text-white font-semibold rounded-xl transition-all duration-200 active:scale-95 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-400;
+  }
+  .btn-coral {
+    @apply bg-coral-500 hover:bg-coral-600 text-white font-bold rounded-xl transition-all duration-200 active:scale-95 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-coral-400;
+  }
+  .btn-ghost {
+    @apply bg-transparent hover:bg-slate-100 dark:hover:bg-navy-800 text-slate-700 dark:text-slate-300 rounded-xl transition-all focus:outline-none focus:ring-2 focus:ring-teal-400;
+  }
+  .btn-secondary {
+    @apply bg-slate-200 dark:bg-navy-700 hover:bg-slate-300 dark:hover:bg-navy-600 text-slate-800 dark:text-slate-200 font-semibold rounded-xl transition-all duration-200 active:scale-95 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-400;
+  }
+
+  /* === Input Field (premium) === */
+  .input-field {
+    @apply w-full bg-white dark:bg-navy-800 border border-slate-200 dark:border-navy-600 rounded-xl px-4 py-3 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all;
+  }
+
+  /* === Status Badges === */
+  .status-badge {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium;
+  }
+  .status-safe { @apply bg-teal-100 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300; }
+  .status-coral { @apply bg-coral-100 dark:bg-coral-900/30 text-coral-700 dark:text-coral-300; }
+  .status-warning { @apply bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300; }
+  .status-attention { @apply bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300; }
+
+  .status-dot {
+    @apply inline-block w-3 h-3 rounded-full;
+  }
+
+  /* === Touch target helper === */
+  .touch-target {
+    @apply min-h-[44px] min-w-[44px] flex items-center justify-center;
+  }
+}
+
+@layer utilities {
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+  .safe-top { padding-top: env(safe-area-inset-top); }
+  .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+  .safe-left { padding-left: env(safe-area-inset-left); }
+  .safe-right { padding-right: env(safe-area-inset-right); }
+
+  /* Gradient text for headings */
+  .gradient-text {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-navy-800 to-teal-600 dark:from-navy-100 dark:to-teal-400;
+  }
+
+  /* SOS pulse animation */
+  @keyframes sos-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(254, 107, 90, 0.5); }
+    50% { box-shadow: 0 0 0 20px rgba(254, 107, 90, 0); }
+  }
+  .sos-pulse { animation: sos-pulse 1.5s infinite; }
+
+  /* Subtle shimmer for skeleton loaders */
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(200%); }
+  }
+  .animate-shimmer {
+    @apply bg-gradient-to-r from-transparent via-white/20 to-transparent;
+    animation: shimmer 1.2s infinite;
+  }
+}

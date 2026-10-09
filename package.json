@@ -1,0 +1,17 @@
+{
+  "name": "sheguard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SHEGUARD - Safety Journey Intelligence Platform",
+  "scripts": {
+    "install:all": "npm install --prefix frontend && npm install --prefix backend",
+    "dev": "npm run dev --prefix frontend",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "dev:backend": "npm run dev --prefix backend",
+    "build": "npm run build --prefix frontend",
+    "start": "npm start --prefix backend"
+  },
+  "dependencies": {
+    "puppeteer-core": "^25.12.0"
+  }
+}
