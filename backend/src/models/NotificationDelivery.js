@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 const notificationDeliverySchema = new mongoose.Schema(
   {
     notification: { type: mongoose.Schema.Types.ObjectId, ref: 'Notification', required: true, index: true },
-    channel: { type: String, enum: ['sms', 'email', 'push', 'voice'], required: true },
+    channel: { type: String, enum: ['sms', 'email', 'push'], required: true },
     recipient: { type: String }, // phone number for SMS, email for email, device token for push
         provider: { type: String }, // 'textbee', 'twilio', 'resend', 'sendgrid', 'fcm'
     status: {

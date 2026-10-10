@@ -23,7 +23,6 @@ export const TEXTBEE_BASE_URL = process.env.TEXTBEE_BASE_URL || 'https://api.tex
 export const TWILIO_ACCOUNT_SID = process.env.TWILIO_ACCOUNT_SID || '';
 export const TWILIO_AUTH_TOKEN = process.env.TWILIO_AUTH_TOKEN || '';
 export const TWILIO_FROM_NUMBER = process.env.TWILIO_FROM_NUMBER || '';
-export const TWILIO_VOICE_TWIML_URL = process.env.TWILIO_VOICE_TWIML_URL || '';
 
 // Email (Resend)
 export const RESEND_API_KEY = process.env.RESEND_API_KEY || '';

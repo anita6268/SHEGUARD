@@ -49,7 +49,6 @@ app.get('/api/health', (_req, res) =>
     features: {
       textBeeSms: !!process.env.TEXTBEE_API_KEY && !!process.env.TEXTBEE_DEVICE_ID,
       twilioSms: !!process.env.TWILIO_ACCOUNT_SID && !!process.env.TWILIO_AUTH_TOKEN && !!process.env.TWILIO_FROM_NUMBER,
-      twilioVoice: !!process.env.TWILIO_ACCOUNT_SID && !!process.env.TWILIO_AUTH_TOKEN && !!process.env.TWILIO_VOICE_TWIML_URL,
       resend: !!process.env.RESEND_API_KEY,
       fcm: !!process.env.FCM_SERVER_KEY || !!process.env.GOOGLE_APPLICATION_CREDENTIALS || !!process.env.FIREBASE_ADMIN_KEY,
       webPush: !!VAPID_PUBLIC_KEY,
