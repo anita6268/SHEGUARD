@@ -11,7 +11,6 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(self.clients.claim());
 });
 
-// Handle incoming push messages
 self.addEventListener('push', (event) => {
   if (!event.data) return;
 
@@ -44,7 +43,6 @@ self.addEventListener('push', (event) => {
   event.waitUntil(self.registration.showNotification(title, options));
 });
 
-// Handle notification clicks
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
 
@@ -66,7 +64,6 @@ self.addEventListener('notificationclick', (event) => {
   );
 });
 
-// Handle notification close (optional analytics)
-self.addEventListener('notificationclose', (event) => {
-  // No action needed — notification was simply dismissed
+self.addEventListener('notificationclose', () => {
+  /* no-op — notification was simply dismissed */
 });

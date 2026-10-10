@@ -23,7 +23,6 @@ export default function AppLayout() {
     const socket = connectSocket();
     setTheme(theme);
 
-    // Set up notification listeners
     setupNotificationListeners();
     const unsub = onNotification((notification) => {
       const title = notification?.title || notification?.type || 'New notification';

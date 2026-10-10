@@ -3,8 +3,7 @@ import Notification from '../models/Notification.js';
 import NotificationDelivery from '../models/NotificationDelivery.js';
 import DeviceToken from '../models/DeviceToken.js';
 import { markDeliveryDelivered, markDeliveryFailed } from '../services/notification.service.js';
-import { registerDeviceToken, unregisterDeviceToken } from '../services/notifications/push.service.js';
-import { sendPushNotification } from '../services/notifications/push.service.js';
+import { registerDeviceToken, unregisterDeviceToken, sendPushNotification } from '../services/notifications/push.service.js';
 
 export const listNotifications = asyncHandler(async (req, res) => {
   const { limit = 50, type, status } = req.query;
