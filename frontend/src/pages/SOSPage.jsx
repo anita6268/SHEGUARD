@@ -65,8 +65,13 @@ export default function SOSPage() {
               <EmptyState icon={Shield} title="No Active Journey" message="SOS requires an active safety journey. Start one from the dashboard first." />
             </div>
           )}
+          {activeJourney?.status === 'EMERGENCY' && (
+            <div className="glass-card bg-red-50 dark:bg-red-900/30">
+              <EmptyState icon={Siren} title="Emergency Already Active" message="An emergency has already been triggered. Resolve it from Shield Mode or use the emergency hotline below." />
+            </div>
+          )}
           <div className="flex flex-col items-center py-8">
-            <SOSButton onTrigger={handleSOS} disabled={!activeJourney} size="xl" />
+            <SOSButton onTrigger={handleSOS} disabled={!activeJourney || activeJourney?.status === 'EMERGENCY'} size="xl" />
           </div>
         </>
       )}

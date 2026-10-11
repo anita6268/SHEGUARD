@@ -13,8 +13,12 @@ const useJourneyStore = create((set, get) => ({
   fetchActive: async () => {
     try {
       const journeys = await journeyService.list();
+      // Only treat non-terminal states as active for SOS purposes.
+      // RESOLVED is excluded so the SOS button can never be enabled for a
+      // journey that has already been resolved. EMERGENCY is kept so
+      // ShieldModePage can show its Resolve Emergency UI.
       const active = journeys.find((j) =>
-        ['CREATED', 'ACTIVE', 'CHECK_IN_REQUIRED', 'ATTENTION_NEEDED', 'EMERGENCY', 'RESOLVED'].includes(j.status)
+        ['CREATED', 'ACTIVE', 'CHECK_IN_REQUIRED', 'ATTENTION_NEEDED', 'EMERGENCY'].includes(j.status)
       );
       set({ activeJourney: active || null, journeys });
       return active || null;
@@ -80,7 +84,7 @@ const useJourneyStore = create((set, get) => ({
 
   resolveJourney: async (id) => {
     const journey = await journeyService.resolve(id);
-    set({ activeJourney: journey, currentJourney: journey });
+    set({ activeJourney: null, currentJourney: journey });
     return journey;
   },
 
@@ -94,7 +98,7 @@ const useJourneyStore = create((set, get) => ({
 
   resolveEmergency: async (id) => {
     const journey = await journeyService.resolveEmergency(id);
-    set({ activeJourney: journey, currentJourney: journey });
+    set({ activeJourney: null, currentJourney: journey });
     return journey;
   },
 

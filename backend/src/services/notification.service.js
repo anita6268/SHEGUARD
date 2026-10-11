@@ -49,6 +49,45 @@ export function buildSosEmailHtml(user, journey, emergencyId) {
   `;
 }
 
+export function buildMissedCheckinEmailHtml(user, journey) {
+  const name = user?.name || 'a SHEGUARD user';
+  const dest = journey?.destination || 'unknown';
+  const startedAt = journey?.startedAt ? new Date(journey.startedAt).toLocaleString() : 'N/A';
+  const lastCheckIn = journey?.lastCheckIn ? new Date(journey.lastCheckIn).toLocaleString() : 'N/A';
+  const baseUrl = (process.env.CLIENT_URL || '').split(',')[0]?.trim() || 'https://sheguard.app';
+  const dashboardUrl = `${baseUrl}/guardian-dashboard`;
+  return `
+    <html><body style="font-family: sans-serif; color: #333;">
+      <h2 style="color:#f59e0b;">⚠️ SHEGUARD Missed Check-in Alert</h2>
+      <p><strong>${name}</strong> has missed a scheduled safety check-in.</p>
+      <p><strong>Journey:</strong> ${journey?.name || 'N/A'}</p>
+      <p><strong>Destination:</strong> ${dest}</p>
+      <p><strong>Started at:</strong> ${startedAt}</p>
+      <p><strong>Last check-in:</strong> ${lastCheckIn}</p>
+      <p>Please check the SHEGUARD Guardian Dashboard for journey details and to stay updated.</p>
+          <p style="color:#888; font-size:12px;">Stay safe. This is an automated message from SHEGUARD.</p>
+    </body></html>
+  `;
+}
+
+
+export function buildSosResolvedEmailHtml(user, journey) {
+  const name = user?.name || 'a SHEGUARD user';
+  const dest = journey?.destination || 'unknown';
+  const baseUrl = (process.env.CLIENT_URL || '').split(',')[0]?.trim() || 'https://sheguard.app';
+  const dashboardUrl = `${baseUrl}/guardian-dashboard`;
+  return `
+    <html><body style="font-family: sans-serif; color: #333;">
+      <h2 style="color:#22c55e;">✅ SHEGUARD Emergency Resolved</h2>
+      <p><strong>${name}</strong> has resolved the SOS emergency alert. All clear.</p>
+      <p><strong>Journey:</strong> ${journey?.name || 'N/A'}</p>
+      <p><strong>Destination:</strong> ${dest}</p>
+      <p><strong>Dashboard:</strong> <a href="${dashboardUrl}">${dashboardUrl}</a></p>
+          <p style="color:#888; font-size:12px;">Stay safe. This is an automated message from SHEGUARD.</p>
+    </body></html>
+  `;
+}
+
 // ---------------------------------------------------------------------------
 // Recipient resolution
 // ---------------------------------------------------------------------------
@@ -233,7 +272,14 @@ async function _deliverToRecipient(notificationId, rec, userObj, journeyObj, eme
   // Email
   if (rec.email) {
     if (flags.emailConfigured) {
-      const emailHtml = buildSosEmailHtml(userObj, journeyObj, emergencyId);
+      let emailHtml;
+      if (type === 'missed_checkin') {
+        emailHtml = buildMissedCheckinEmailHtml(userObj, journeyObj);
+      } else if (type === 'sos_resolved') {
+        emailHtml = buildSosResolvedEmailHtml(userObj, journeyObj);
+      } else {
+        emailHtml = buildSosEmailHtml(userObj, journeyObj, emergencyId);
+      }
       const emailResult = await sendEmail({
         to: rec.email,
         subject: title,

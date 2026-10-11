@@ -1,5 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { sendWebPush } from './push.service.js';
+
 
 const { mockSendNotification, mockSetVividDetails } = vi.hoisted(() => ({
   mockSendNotification: vi.fn(),
@@ -39,9 +40,18 @@ function makeWebPushError(sc, m = 'Push error') {
 const sub = { endpoint: 'https://test.push.service/endpoint' };
 
 describe('sendWebPush — expired subscription cleanup', () => {
+  // Stub VAPID env vars so isWebPushConfigured() returns true in tests.
+  // The real web-push module is mocked at the top; we only need the config
+  // gate to pass so tests exercise the intended sendNotification code path.
   beforeEach(() => {
+    vi.stubEnv('VAPID_PUBLIC_KEY', 'test-public-key');
+    vi.stubEnv('VAPID_PRIVATE_KEY', 'test-private-key');
     vi.clearAllMocks();
     mockDeleteOne.mockResolvedValue({ deletedCount: 1 });
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   describe('HTTP 410 Gone', () => {

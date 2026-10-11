@@ -1,11 +1,13 @@
 import SafetyJourney from '../models/SafetyJourney.js';
+import { triggerSOS } from './checkInService.js';
 import { addEvent } from './eventService.js';
 import { notifyJourneyUpdate, notifyGuardians } from '../sockets/socketHandler.js';
 import { sendNotification } from './notification.service.js';
 import User from '../models/User.js';
 import { addAuditEvent } from '../utils/auditLog.js';
+import { ESCALATION_TIMEOUT_MIN, GRACE_PERIOD_MIN } from '../config/env.js';
 
-const GRACE_PERIOD_MIN = 5;
+// Grace period and escalation timeout are now configurable via env.js
 
 export async function checkDueJourneys() {
   const now = new Date();
@@ -37,6 +39,8 @@ export async function checkDueJourneys() {
   for (const journey of attentionCandidates) {
     journey.status = 'ATTENTION_NEEDED';
     journey.gracePeriodEnd = null;
+    journey.attentionNeededAt = now;
+    journey.escalating = false;
     await journey.save();
     await addEvent(journey, journey.user, 'checkin_missed', 'Check-in was missed');
     await addEvent(journey, journey.user, 'attention_needed', 'Attention needed - check-in missed');
@@ -67,6 +71,72 @@ export async function checkDueJourneys() {
       });
     } catch (notifErr) {
       console.error('[escalation] notification failed:', notifErr.message);
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Phase 3: Auto-escalate unattended ATTENTION_NEEDED journeys to EMERGENCY.
+  // Only journeys that have remained in ATTENTION_NEEDED past the escalation
+  // timeout are eligible. Resolved, completed, cancelled, or already-escalated
+  // journeys are excluded by the query.
+  // ---------------------------------------------------------------------------
+  const escalationThreshold = new Date(now.getTime() - ESCALATION_TIMEOUT_MIN * 60 * 1000);
+  const autoEscalationCandidates = await SafetyJourney.find({
+    status: 'ATTENTION_NEEDED',
+    emergency: null,
+    escalating: false,
+    attentionNeededAt: { $ne: null, $lte: escalationThreshold },
+  }).populate('guardians');
+
+  for (const journey of autoEscalationCandidates) {
+    // Atomically claim this journey so concurrent cron runs / ticks cannot
+    // both attempt to escalate it. findOneAndUpdate with escalating: false
+    // in the filter guarantees only one claim succeeds.
+    const claimed = await SafetyJourney.findOneAndUpdate(
+      { _id: journey._id, status: 'ATTENTION_NEEDED', emergency: null, escalating: false },
+      { $set: { escalating: true } },
+      { new: true }
+    );
+    if (!claimed) continue; // Another process already claimed this journey
+
+    try {
+      // Reload fresh from the DB to catch any state change (e.g. user checked in
+      // between the initial query and this point) that would invalidate escalation.
+      const fresh = await SafetyJourney.findById(journey._id).populate('guardians');
+      if (!fresh || fresh.status !== 'ATTENTION_NEEDED' || fresh.emergency) {
+        // Only release if this worker still owns the claim (escalating: true).
+        // This prevents a stale worker from clearing a newer state change.
+        await SafetyJourney.updateOne(
+          { _id: journey._id, escalating: true },
+          { $set: { escalating: false } }
+        );
+        continue;
+      }
+
+      // Reuse the existing SOS path: creates a genuine Emergency record and
+      // dispatches guardian notifications (SMS/email/push via sendNotification).
+      const { emergency, duplicate } = await triggerSOS(fresh, fresh.user, fresh.lastLocation);
+
+      if (duplicate) continue;
+
+      await addEvent(journey, journey.user, 'auto_escalation', 'Auto-escalated to emergency after missed check-in', { emergencyId: emergency._id });
+      await addAuditEvent({
+        action: 'auto_escalation',
+        resource: 'journey',
+        resourceId: journey._id,
+        userId: journey.user,
+        meta: { status: 'EMERGENCY', emergencyId: emergency._id },
+      });
+    } catch (err) {
+      console.error('[escalation] auto-escalation failed:', err.message);
+      // Release the claim only if the journey is still in a pre-escalation
+      // state (ATTENTION_NEEDED, no emergency, still claimed by us). This
+      // prevents overwriting a legitimate EMERGENCY transition that
+      // triggerSOS may have already written before throwing.
+      await SafetyJourney.updateOne(
+        { _id: journey._id, escalating: true, status: 'ATTENTION_NEEDED', emergency: null },
+        { $set: { escalating: false } }
+      );
     }
   }
 

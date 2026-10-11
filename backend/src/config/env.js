@@ -40,6 +40,11 @@ export const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY || '';
 export const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY || '';
 export const VAPID_SUBJECT = process.env.VAPID_SUBJECT || 'mailto:alerts@sheguard.app';
 
+// Escalation: how long (in minutes) an ATTENTION_NEEDED journey may remain
+// unattended before auto-escalating to EMERGENCY (SOS).
+export const ESCALATION_TIMEOUT_MIN = parseInt(process.env.ESCALATION_TIMEOUT_MIN) || 10;
+export const GRACE_PERIOD_MIN = parseInt(process.env.GRACE_PERIOD_MIN) || 5;
+
 export async function connectDB() {
   try {
     mongoose.set('strictQuery', true);

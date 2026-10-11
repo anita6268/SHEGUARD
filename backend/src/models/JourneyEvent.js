@@ -18,6 +18,7 @@ const journeyEventSchema = new mongoose.Schema(
         'guardian_notified',
         'help_requested',
         'sos_activated',
+        'auto_escalation',
         'location_updated',
         'emergency_created',
         'emergency_resolved',
@@ -31,7 +32,7 @@ const journeyEventSchema = new mongoose.Schema(
     meta: { type: mongoose.Schema.Types.Mixed, default: {} },
   },
   { timestamps: true }
-);
+ );
 
 journeyEventSchema.index({ journey: 1, createdAt: 1 });
 

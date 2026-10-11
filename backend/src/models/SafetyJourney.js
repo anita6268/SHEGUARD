@@ -35,10 +35,13 @@ const journeySchema = new mongoose.Schema(
     },
     gracePeriodEnd: { type: Date, default: null },
     emergency: { type: mongoose.Schema.Types.ObjectId, ref: 'Emergency', default: null },
+    attentionNeededAt: { type: Date, default: null },
+    escalating: { type: Boolean, default: false, index: true },
   },
   { timestamps: true }
 );
 
 journeySchema.index({ user: 1, status: 1 });
+journeySchema.index({ status: 1, emergency: 1, attentionNeededAt: 1, escalating: 1 });
 
 export default mongoose.model('SafetyJourney', journeySchema);
