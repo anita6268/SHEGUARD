@@ -2,10 +2,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Phone, X, PhoneCall } from 'lucide-react';
 import useAuthStore from '../store/authStore';
 
-/**
- * EmergencyCallModal - real phone-call options via device tel: links.
- * No simulated/fake calls remain.
- */
 export default function EmergencyCallModal({ open, onClose, contacts = [] }) {
   const { user } = useAuthStore();
 

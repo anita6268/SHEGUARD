@@ -42,9 +42,7 @@ export function joinGuardianRoom() {
   if (s.connected) s.emit('join:guardian');
 }
 
-// ---------------------------------------------------------------------------
 // Notification event handling
-// ---------------------------------------------------------------------------
 
 const notificationListeners = new Set();
 

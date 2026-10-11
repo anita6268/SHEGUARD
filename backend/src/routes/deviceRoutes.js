@@ -6,11 +6,6 @@ import asyncHandler from 'express-async-handler';
 
 const router = express.Router();
 
-/**
- * POST /api/devices/register
- * Register or refresh a push device token.
- * Body: { token: string, provider?: 'fcm' | 'webpush', userAgent?: string, subscription?: object }
- */
 router.post('/register', protect, async (req, res, next) => {
   try {
     const { token, provider = 'fcm', userAgent = '', subscription = null } = req.body;
@@ -28,10 +23,6 @@ router.post('/register', protect, async (req, res, next) => {
   }
 });
 
-/**
- * DELETE /api/devices/:token
- * Unregister (invalidate) a device token.
- */
 router.delete('/:token', protect, async (req, res, next) => {
   try {
     const { token } = req.params;
@@ -42,10 +33,6 @@ router.delete('/:token', protect, async (req, res, next) => {
   }
 });
 
-/**
- * GET /api/devices
- * List the authenticated user's registered device tokens.
- */
 router.get(
   '/',
   protect,
@@ -58,11 +45,6 @@ router.get(
   })
 );
 
-/**
- * GET /api/devices/status
- * Return push notification configuration and subscription status
- * for the authenticated user.
- */
 router.get(
   '/status',
   protect,

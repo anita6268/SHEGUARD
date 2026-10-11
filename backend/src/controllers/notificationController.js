@@ -66,7 +66,6 @@ export const listDeviceTokens = asyncHandler(async (req, res) => {
   res.json(tokens);
 });
 
-// --- Webhook handlers ---
 // These are intentionally unauthenticated — they verify signatures instead.
 export const handleTwilioWebhook = asyncHandler(async (req, res) => {
   const twilio = await import('twilio');
@@ -137,9 +136,7 @@ export const handleResendWebhook = asyncHandler(async (req, res) => {
   res.status(200).json({ ok: true });
 });
 
-// ---------------------------------------------------------------------------
 // Test push notification — sends a test web-push to the authenticated user
-// ---------------------------------------------------------------------------
 
 export const sendTestPush = asyncHandler(async (req, res) => {
   const result = await sendPushNotification({

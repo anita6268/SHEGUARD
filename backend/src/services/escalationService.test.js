@@ -2,9 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { checkDueJourneys } from './escalationService.js';
 import { ESCALATION_TIMEOUT_MIN } from '../config/env.js';
 
-// ---------------------------------------------------------------------------
 // Mock modules
-// ---------------------------------------------------------------------------
 
 const mockTriggerSOS = vi.hoisted(() => vi.fn());
 const mockAddEvent = vi.hoisted(() => vi.fn());
@@ -56,9 +54,7 @@ const mockFindOneAndUpdate = mockModel.findOneAndUpdate;
 const mockFindById = mockModel.findById;
 const mockUpdateOne = mockModel.updateOne;
 
-// ---------------------------------------------------------------------------
 // Helpers
-// ---------------------------------------------------------------------------
 
 function makeJourney(overrides = {}) {
   return {
@@ -102,9 +98,7 @@ function setupPhases(p1 = [], p2 = [], p3 = []) {
     .mockReturnValueOnce({ populate: vi.fn(() => Promise.resolve(p3)) });
 }
 
-// ---------------------------------------------------------------------------
 // Tests
-// ---------------------------------------------------------------------------
 
 describe('checkDueJourneys Phase 3 auto-escalation', () => {
   beforeEach(() => {

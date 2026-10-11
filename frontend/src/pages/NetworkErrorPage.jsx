@@ -14,7 +14,6 @@ export default function NetworkErrorPage() {
       await api.get('/health');
       navigate('/dashboard');
     } catch {
-      // still down
     }
     setChecking(false);
   };

@@ -1,11 +1,3 @@
-/**
- * Email Provider Adapter
- * Production-ready adapter for Resend (with SendGrid fallback).
- *
- * Requires env (one of the following sets):
- *   RESEND_API_KEY, EMAIL_FROM_ADDRESS
- *   SENDGRID_API_KEY, EMAIL_FROM_ADDRESS
- */
 
 import { Resend } from 'resend';
 

@@ -1,23 +1,3 @@
-/**
- * TextBee SMS Provider Adapter
- *
- * Primary SMS provider using the official TextBee REST API.
- * Twilio (sms.provider.js) remains configured as an automatic fallback —
- * see sendSmsWithFallback() in notification.service.js.
- *
- * Official API docs: https://textbee.dev/docs/api-reference
- *   POST https://api.textbee.dev/api/v1/gateway/send-sms
- *   Header  : x-api-key: <TEXTBEE_API_KEY>
- *   Header  : Content-Type: application/json
- *   Body    : { "recipients": ["+E.164"], "message": "...", "deviceId": "<TEXTBEE_DEVICE_ID>" }
- *   Success : { "data": { "success": true, "message": "...", "smsBatchId": "<id>" } }
- *   Error   : { "success": false, "error": "<human-readable reason>" }
- *
- * Requires env:
- *   TEXTBEE_API_KEY   — TextBee API key (sent as x-api-key header, never logged)
- *   TEXTBEE_DEVICE_ID — The registered Android device ID that sends the SMS
- *   TEXTBEE_BASE_URL  — (optional) override for self-hosted instances; defaults to https://api.textbee.dev/api/v1
- */
 
 import { normalizePhone } from './sms.provider.js';
 

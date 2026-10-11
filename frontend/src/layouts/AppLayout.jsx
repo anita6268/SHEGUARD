@@ -30,7 +30,6 @@ export default function AppLayout() {
       addToast(`${title}: ${body}`, 'info');
     });
 
-    // Register for push notifications (with permission flow)
     setupPushNotifications().catch((err) => {
       console.warn('[push] Auto-setup failed:', err.message || err);
     });

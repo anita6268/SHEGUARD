@@ -3,9 +3,7 @@ import { deviceService } from './authService';
 
 let _vapidPublicKey = null;
 
-// ---------------------------------------------------------------------------
 // VAPID public key
-// ---------------------------------------------------------------------------
 
 export async function fetchVapidPublicKey() {
   if (_vapidPublicKey) return _vapidPublicKey;
@@ -30,9 +28,7 @@ export function resetVapidCache() {
   _vapidPublicKey = null;
 }
 
-// ---------------------------------------------------------------------------
 // Browser notification permission
-// ---------------------------------------------------------------------------
 
 /**
  * Request Notification API permission from the user.
@@ -45,9 +41,7 @@ export async function requestNotificationPermission() {
   return Notification.requestPermission();
 }
 
-// ---------------------------------------------------------------------------
 // Current push status (read-only — does NOT re-subscribe)
-// ---------------------------------------------------------------------------
 
 /**
  * Inspect the current push-notification state without re-subscribing.
@@ -138,16 +132,13 @@ export async function checkPushStatus() {
     return result;
 }
 
-// ---------------------------------------------------------------------------
 // Register / refresh push subscription (with permission flow)
-// ---------------------------------------------------------------------------
 
 export async function registerPushToken() {
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
     return { supported: false, status: 'not_supported' };
   }
 
-  // --- Permission gate — request if not yet granted ---
   if (!('Notification' in window)) {
     return { supported: true, status: 'not_supported', reason: 'Notifications API not available' };
   }
@@ -197,9 +188,7 @@ export async function registerPushToken() {
   }
 }
 
-// ---------------------------------------------------------------------------
 // Convenience: full setup flow — check, request permission if needed, subscribe
-// ---------------------------------------------------------------------------
 
 export async function setupPushNotifications() {
   const status = await checkPushStatus();

@@ -7,8 +7,6 @@ import User from '../models/User.js';
 import { addAuditEvent } from '../utils/auditLog.js';
 import { ESCALATION_TIMEOUT_MIN, GRACE_PERIOD_MIN } from '../config/env.js';
 
-// Grace period and escalation timeout are now configurable via env.js
-
 export async function checkDueJourneys() {
   const now = new Date();
   const journeys = await SafetyJourney.find({
@@ -59,7 +57,6 @@ export async function checkDueJourneys() {
       meta: { status: 'ATTENTION_NEEDED' },
     });
 
-    // External notification for missed check-in
     try {
       const userObj = await User.findById(journey.user);
       await sendNotification({
@@ -74,12 +71,10 @@ export async function checkDueJourneys() {
     }
   }
 
-  // ---------------------------------------------------------------------------
   // Phase 3: Auto-escalate unattended ATTENTION_NEEDED journeys to EMERGENCY.
   // Only journeys that have remained in ATTENTION_NEEDED past the escalation
   // timeout are eligible. Resolved, completed, cancelled, or already-escalated
   // journeys are excluded by the query.
-  // ---------------------------------------------------------------------------
   const escalationThreshold = new Date(now.getTime() - ESCALATION_TIMEOUT_MIN * 60 * 1000);
   const autoEscalationCandidates = await SafetyJourney.find({
     status: 'ATTENTION_NEEDED',

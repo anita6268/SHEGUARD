@@ -12,14 +12,12 @@ import {
 
 const router = express.Router();
 
-// Authenticated user notification endpoints
 router.get('/', protect, listNotifications);
 router.get('/:id', protect, getNotificationById);
 router.patch('/:id/read', protect, markNotificationRead);
 router.patch('/read/all', protect, markAllRead);
 router.post('/test-push', protect, sendTestPush);
 
-// Public webhook endpoints (signature-based auth, no session)
 router.post('/webhook/twilio', express.urlencoded({ extended: true }), handleTwilioWebhook);
 router.post('/webhook/resend', express.json(), handleResendWebhook);
 

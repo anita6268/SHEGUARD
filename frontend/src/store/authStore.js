@@ -64,7 +64,6 @@ const useAuthStore = create((set) => ({
       set({ user });
       return user;
     } catch {
-      // token might be invalid
     }
   },
 

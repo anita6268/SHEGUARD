@@ -14,22 +14,18 @@ export const ALLOWED_ORIGINS = CLIENT_URL.includes(',')
 export const JWT_SECRET = process.env.JWT_SECRET || 'dev_secret_change_me';
 export const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
 
-// SMS (TextBee — primary provider, with Twilio as fallback)
 export const TEXTBEE_API_KEY = process.env.TEXTBEE_API_KEY || '';
 export const TEXTBEE_DEVICE_ID = process.env.TEXTBEE_DEVICE_ID || '';
 export const TEXTBEE_BASE_URL = process.env.TEXTBEE_BASE_URL || 'https://api.textbee.dev/api/v1';
 
-// SMS (Twilio — fallback provider)
 export const TWILIO_ACCOUNT_SID = process.env.TWILIO_ACCOUNT_SID || '';
 export const TWILIO_AUTH_TOKEN = process.env.TWILIO_AUTH_TOKEN || '';
 export const TWILIO_FROM_NUMBER = process.env.TWILIO_FROM_NUMBER || '';
 
-// Email (Resend)
 export const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
 export const EMAIL_FROM_ADDRESS =
   process.env.EMAIL_FROM_ADDRESS || 'alerts@sheguard.app';
 
-// Push (FCM)
 export const FCM_SERVER_KEY = process.env.FCM_SERVER_KEY || '';
 export const GOOGLE_APPLICATION_CREDENTIALS =
   process.env.GOOGLE_APPLICATION_CREDENTIALS || '';

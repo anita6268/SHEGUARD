@@ -94,7 +94,6 @@ export async function triggerSOS(journey, userId, location = null) {
 
   await addEvent(journey, userId, 'sos_activated', 'SOS activated - emergency created', { emergencyId: emergency._id, location });
 
-  // Audit log
   await addAuditEvent({
     action: 'sos_activated',
     resource: 'emergency',
@@ -103,7 +102,6 @@ export async function triggerSOS(journey, userId, location = null) {
     meta: { journeyId: journey._id, location },
   });
 
-  // Socket.IO notifications (real-time)
   notifyJourneyUpdate(journey);
   notifyGuardians(journey, {
     type: 'journey:emergency',
@@ -160,7 +158,6 @@ export async function resolveEmergency(journeyId, userId) {
       meta: { journeyId: journey._id },
     });
 
-    // Send emergency-resolved notification
     try {
       const userObj = await User.findById(userId);
       await sendNotification({

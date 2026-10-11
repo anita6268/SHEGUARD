@@ -1,9 +1,3 @@
-/**
- * SMS Provider Adapter
- * Production-ready adapter for Twilio SMS.
- *
- * Requires env: TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM_NUMBER
- */
 
 import twilio from 'twilio';
 

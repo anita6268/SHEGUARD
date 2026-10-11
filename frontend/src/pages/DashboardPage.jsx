@@ -164,7 +164,6 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Notification Center */}
       <div className="glass-card">
         <div className="flex items-center gap-2 mb-3">
           <Bell size={18} className="text-teal-500" />

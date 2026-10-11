@@ -5,9 +5,7 @@ import {
   buildSosResolvedEmailHtml,
 } from './notification.service.js';
 
-// ---------------------------------------------------------------------------
 // Mock data helpers
-// ---------------------------------------------------------------------------
 
 function makeUser(overrides = {}) {
   return {
@@ -27,9 +25,7 @@ function makeJourney(overrides = {}) {
   };
 }
 
-// ---------------------------------------------------------------------------
 // buildSosEmailHtml
-// ---------------------------------------------------------------------------
 
 describe('buildSosEmailHtml', () => {
   it('includes emergency alert header and user name', () => {
@@ -57,9 +53,7 @@ describe('buildSosEmailHtml', () => {
   });
 });
 
-// ---------------------------------------------------------------------------
 // buildMissedCheckinEmailHtml
-// ---------------------------------------------------------------------------
 
 describe('buildMissedCheckinEmailHtml', () => {
   it('includes missed check-in header (not SOS emergency)', () => {
@@ -90,9 +84,7 @@ describe('buildMissedCheckinEmailHtml', () => {
   });
 });
 
-// ---------------------------------------------------------------------------
 // buildSosResolvedEmailHtml
-// ---------------------------------------------------------------------------
 
 describe('buildSosResolvedEmailHtml', () => {
   it('includes resolved header', () => {

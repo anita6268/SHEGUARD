@@ -1,25 +1,9 @@
-/**
- * Push Notification Service
- *
- * Supports two delivery channels:
- *   1. Web Push — uses the 'web-push' npm package and VAPID keys.
- *      Subscribed endpoints are stored in DeviceToken with provider='webpush'.
- *   2. Firebase Cloud Messaging (FCM) — uses 'firebase-admin' (if installed and configured).
- *
- * If neither channel is configured for the token type, returns "not_configured".
- *
- * Requires env (pick at least one):
- *   Web Push: VAPID_PUBLIC_KEY + VAPID_PRIVATE_KEY
- *   FCM:      FCM_SERVER_KEY or FIREBASE_ADMIN_KEY or GOOGLE_APPLICATION_CREDENTIALS
- */
 
 import webpush from 'web-push';
 import { VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT } from '../../config/env.js';
 import DeviceToken from '../../models/DeviceToken.js';
 
-// ---------------------------------------------------------------------------
 // Web Push (VAPID) configuration
-// ---------------------------------------------------------------------------
 
 let _webPushConfigured = null;
 
@@ -32,9 +16,7 @@ export function isWebPushConfigured() {
   return _webPushConfigured;
 }
 
-// ---------------------------------------------------------------------------
 // FCM (Firebase) configuration
-// ---------------------------------------------------------------------------
 
 let _fcmConfigured = null;
 
@@ -78,9 +60,7 @@ async function getAdminApp() {
   return _admin;
 }
 
-// ---------------------------------------------------------------------------
 // Web Push sending
-// ---------------------------------------------------------------------------
 
 async function sendWebPush(subscription, payload, deviceTokenDoc) {
   if (!isWebPushConfigured()) {
@@ -98,12 +78,6 @@ async function sendWebPush(subscription, payload, deviceTokenDoc) {
   } catch (err) {
     const statusCode = err?.statusCode;
     const isExpired = statusCode === 410 || statusCode === 404;
-
-    // When the push service returns 410 Gone or 404 Not Found,
-    // the subscription endpoint is permanently invalid. Delete
-    // the expired Web Push token from the database to prevent
-    // future failed delivery attempts. FCM tokens are never
-    // touched here — only webpush-provider documents.
     if (isExpired && deviceTokenDoc?._id) {
       try {
         await DeviceToken.deleteOne({ _id: deviceTokenDoc._id });
@@ -125,9 +99,7 @@ async function sendWebPush(subscription, payload, deviceTokenDoc) {
   }
 }
 
-// ---------------------------------------------------------------------------
 // FCM sending
-// ---------------------------------------------------------------------------
 
 async function sendFcm(tokens, message) {
   if (!isFcmConfigured()) {
@@ -172,9 +144,7 @@ async function sendFcm(tokens, message) {
   }
 }
 
-// ---------------------------------------------------------------------------
 // Main entry point — handles both FCM and Web Push tokens
-// ---------------------------------------------------------------------------
 
 export async function sendPushNotification({ userId, title, body, data = {}, image }) {
   const tokens = await DeviceToken.find({ user: userId, valid: true }).select('token provider subscription');
@@ -211,9 +181,7 @@ export async function sendPushNotification({ userId, title, body, data = {}, ima
   return { status: 'not_configured', providerStatus: null, providerMessageId: null, error: 'No delivery channel available' };
 }
 
-// ---------------------------------------------------------------------------
 // Token management
-// ---------------------------------------------------------------------------
 
 export async function registerDeviceToken(userId, token, provider = 'fcm', userAgent = '', subscription = null) {
   const existing = await DeviceToken.findOne({ token });

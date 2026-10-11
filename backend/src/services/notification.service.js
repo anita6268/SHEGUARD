@@ -19,9 +19,7 @@ import { CLIENT_URL } from '../config/env.js';
 import { sendPushNotification, isPushConfigured } from './notifications/push.service.js';
 import { getIOInstance } from './helpers/socketHelper.js';
 
-// ---------------------------------------------------------------------------
 // Message templates
-// ---------------------------------------------------------------------------
 
 export function buildSosSmsBody(user, journey) {
   const name = user?.name || 'SHEGUARD user';
@@ -70,7 +68,6 @@ export function buildMissedCheckinEmailHtml(user, journey) {
   `;
 }
 
-
 export function buildSosResolvedEmailHtml(user, journey) {
   const name = user?.name || 'a SHEGUARD user';
   const dest = journey?.destination || 'unknown';
@@ -88,9 +85,7 @@ export function buildSosResolvedEmailHtml(user, journey) {
   `;
 }
 
-// ---------------------------------------------------------------------------
 // Recipient resolution
-// ---------------------------------------------------------------------------
 
 export async function resolveRecipients(journeyId, userId) {
   const journey = await SafetyJourney.findById(journeyId)
@@ -118,9 +113,7 @@ export async function resolveRecipients(journeyId, userId) {
     return recipients;
 }
 
-// ---------------------------------------------------------------------------
 // Main notification send function
-// ---------------------------------------------------------------------------
 
 export async function sendNotification({
   userId,
@@ -194,9 +187,7 @@ export async function sendNotification({
   return notification;
 }
 
-// ---------------------------------------------------------------------------
 // SMS provider selection with fallback — TextBee (primary) → Twilio (fallback)
-// ---------------------------------------------------------------------------
 
 /**
  * Attempt SMS delivery via TextBee first; fall back to Twilio if TextBee
@@ -237,9 +228,7 @@ async function sendSmsWithFallback({ to, body }) {
   };
 }
 
-// ---------------------------------------------------------------------------
 // Per-recipient channel delivery
-// ---------------------------------------------------------------------------
 
 async function _deliverToRecipient(notificationId, rec, userObj, journeyObj, emergencyId, message, title, type, flags) {
   // SMS — TextBee (primary) with Twilio fallback
@@ -331,9 +320,7 @@ async function _deliverToRecipient(notificationId, rec, userObj, journeyObj, eme
   }
 }
 
-// ---------------------------------------------------------------------------
 // Finalize notification status based on delivery records
-// ---------------------------------------------------------------------------
 
 async function _finalizeNotificationStatus(notificationId, notification) {
   const deliveries = await NotificationDelivery.find({ notification: notificationId });
@@ -353,9 +340,7 @@ async function _finalizeNotificationStatus(notificationId, notification) {
   await notification.save();
 }
 
-// ---------------------------------------------------------------------------
 // Query notifications
-// ---------------------------------------------------------------------------
 
 export async function getUserNotifications(userId, { limit = 50, status = null } = {}) {
   const filter = { user: userId };
@@ -363,9 +348,7 @@ export async function getUserNotifications(userId, { limit = 50, status = null }
   return Notification.find(filter).sort({ createdAt: -1 }).limit(limit).lean();
 }
 
-// ---------------------------------------------------------------------------
 // Webhook handlers — delivery status updates from external providers
-// ---------------------------------------------------------------------------
 
 export async function markDeliveryDelivered(providerMessageId, provider, extra = {}) {
   const update = { status: 'delivered', deliveredAt: new Date(), ...extra };
