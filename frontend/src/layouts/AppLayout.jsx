@@ -5,7 +5,7 @@ import MobileNav from '../components/MobileNav';
 import useAuthStore from '../store/authStore';
 import useThemeStore from '../store/themeStore';
 import useToastStore from '../store/toastStore';
-import { connectSocket, disconnectSocket, onNotification, setupNotificationListeners, removeNotificationListeners } from '../services/socketService';
+import { connectSocket, onNotification, setupNotificationListeners, removeNotificationListeners } from '../services/socketService';
 import { setupPushNotifications } from '../services/pushService';
 
 export default function AppLayout() {

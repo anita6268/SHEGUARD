@@ -44,7 +44,7 @@ function ThemeInit() {
 
 export default function App() {
   return (
-    <BrowserRouter>
+        <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <ThemeInit />
       <ToastContainer />
       <Suspense fallback={<Loader fullScreen label="Loading…" />}>

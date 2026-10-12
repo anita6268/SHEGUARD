@@ -5,7 +5,7 @@ import Emergency from '../models/Emergency.js';
 import LocationLog from '../models/LocationLog.js';
 import Guardian from '../models/Guardian.js';
 import { startJourney, completeJourney, cancelJourney, resolveJourney } from '../services/journeyService.js';
-import { processCheckIn, resolveEmergency } from '../services/checkInService.js';
+import { processCheckIn } from '../services/checkInService.js';
 import { updateLocation, getJourneyLocationHistory } from '../services/locationService.js';
 import { addEvent } from '../services/eventService.js';
 import { notifyJourneyUpdate, notifyGuardians } from '../sockets/socketHandler.js';
@@ -105,7 +105,10 @@ export async function checkInCtrl(req, res, next) {
 
 export async function resolveEmergencyCtrl(req, res, next) {
   try {
-    const journey = await resolveEmergency(req.params.id, req.user._id);
+    // User-initiated emergency resolution on a journey resolves the entire journey.
+    // This calls resolveJourney() (EMERGENCY → RESOLVED), which clears nextCheckIn
+    // and resolves the associated emergency record.
+    const journey = await resolveJourney(req.params.id, req.user._id);
     res.json(journey);
   } catch (err) {
     next(err);
@@ -153,12 +156,34 @@ export async function getTimeline(req, res, next) {
     const events = await JourneyEvent.find({ journey: req.params.id, user: req.user._id })
       .sort({ createdAt: 1 })
       .select('type message createdAt meta');
-    const checkins = await CheckIn.find({ journey: req.params.id, user: req.user._id })
+    // Only include check-ins that do NOT have a corresponding JourneyEvent.
+    // Every 'safe', 'help', and 'sos' check-in already produces a JourneyEvent
+    // (checkin_completed, help_requested, sos_activated respectively), so
+    // including them here would create duplicate-looking timeline rows.
+    // Check-ins with status 'missed' or any other status without a matching
+    // event are still included for completeness.
+    const checkins = await CheckIn.find({
+      journey: req.params.id,
+      user: req.user._id,
+      status: { $nin: ['safe', 'help', 'sos'] },
+    })
       .sort({ createdAt: 1 })
       .select('status location createdAt');
+
+    const checkinLabels = {
+      missed: 'Check-in missed',
+    };
+
     const timeline = [
       ...events.map((e) => ({ kind: 'event', ...e.toObject() })),
-      ...checkins.map((c) => ({ kind: 'checkin', ...c.toObject() })),
+      ...checkins.map((c) => ({
+        kind: 'checkin',
+        type: `checkin_${c.status}`,
+        message: checkinLabels[c.status] || c.status,
+        status: c.status,
+        location: c.location,
+        createdAt: c.createdAt,
+      })),
     ].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
     res.json(timeline);
   } catch (err) {

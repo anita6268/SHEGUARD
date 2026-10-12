@@ -138,45 +138,49 @@ export async function triggerSOS(journey, userId, location = null) {
 export async function resolveEmergency(journeyId, userId) {
   const journey = await SafetyJourney.findOne({ _id: journeyId, user: userId });
   if (!journey) throw Object.assign(new Error('Journey not found'), { statusCode: 404 });
-  if (journey.status !== 'EMERGENCY') {
+  if (!journey.emergency) {
     throw Object.assign(new Error('No active emergency'), { statusCode: 400 });
   }
-  journey.status = 'RESOLVED';
-  await journey.save();
-  if (journey.emergency) {
-    await Emergency.findByIdAndUpdate(journey.emergency, {
+  // Only resolve the emergency record — does NOT change the journey status.
+  // The emergency management API is used by external systems (e.g. /emergency/resolve/:journeyId)
+  // that should only clear the SOS emergency, not automatically end the journey.
+  // For user-initiated full journey resolution, use resolveJourney() via /journeys/:id/resolve.
+  const emergency = await Emergency.findByIdAndUpdate(
+    journey.emergency,
+    {
       status: 'RESOLVED',
       resolvedAt: new Date(),
       $push: { timeline: { event: 'emergency_resolved', message: 'Emergency resolved by user' } },
-    });
+    },
+    { new: true }
+  );
 
-    await addAuditEvent({
-      action: 'emergency_resolved',
-      resource: 'emergency',
-      resourceId: journey.emergency,
+  await addAuditEvent({
+    action: 'emergency_resolved',
+    resource: 'emergency',
+    resourceId: journey.emergency,
+    userId,
+    meta: { journeyId: journey._id },
+  });
+
+  try {
+    const userObj = await User.findById(userId);
+    await sendNotification({
       userId,
-      meta: { journeyId: journey._id },
+      journeyId: journey._id,
+      type: 'sos_resolved',
+      title: 'SHEGUARD Emergency Resolved',
+      message: `${userObj?.name || 'A SHEGUARD user'} has resolved the SOS emergency. All clear.`,
+      emergencyId: journey.emergency,
     });
-
-    try {
-      const userObj = await User.findById(userId);
-      await sendNotification({
-        userId,
-        journeyId: journey._id,
-        type: 'sos_resolved',
-        title: 'SHEGUARD Emergency Resolved',
-        message: `${userObj?.name || 'A SHEGUARD user'} has resolved the SOS emergency. All clear.`,
-        emergencyId: journey.emergency,
-      });
-    } catch (notifErr) {
-      console.error('[sos] resolve notification failed:', notifErr.message);
-    }
+  } catch (notifErr) {
+    console.error('[sos] resolve notification failed:', notifErr.message);
   }
+
   await addEvent(journey, userId, 'emergency_resolved', 'Emergency resolved');
-  notifyJourneyUpdate(journey);
   notifyGuardians(journey, {
-    type: 'journey:resolved',
-    payload: { journeyId: journey._id, status: 'RESOLVED' },
+    type: 'journey:emergency_resolved',
+    payload: { journeyId: journey._id, emergencyResolved: true },
   });
   return journey;
 }

@@ -34,7 +34,7 @@ export function timeRemaining(targetDate) {
 
 export function getJourneyProgress(journey) {
   if (!journey) return 0;
-  if (journey.status === 'COMPLETED') return 100;
+  if (journey.status === 'COMPLETED' || journey.status === 'RESOLVED') return 100;
   if (!journey.startedAt) return 0;
   const start = new Date(journey.startedAt).getTime();
   const end = new Date(journey.expectedArrival).getTime();

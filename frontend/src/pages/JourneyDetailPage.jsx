@@ -16,7 +16,7 @@ import { getJourneyProgress, timeRemaining, formatTime, formatDateTime, getCurre
 export default function JourneyDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { currentJourney, timeline, fetchJourney, fetchTimeline, startJourney, completeJourney, cancelJourney, checkIn, resolveEmergency, updateActiveJourney } = useJourneyStore();
+  const { currentJourney, timeline, fetchJourney, fetchTimeline, startJourney, completeJourney, cancelJourney, checkIn, resolveJourney, updateActiveJourney } = useJourneyStore();
   const { addToast } = useToastStore();
   const [loading, setLoading] = useState(true);
   const [checkInOpen, setCheckInOpen] = useState(false);
@@ -105,8 +105,9 @@ export default function JourneyDetailPage() {
 
   const handleResolveEmergency = async () => {
     try {
-      await resolveEmergency(id);
-      addToast('Emergency resolved.', 'success');
+      await resolveJourney(id);
+      addToast('Emergency and journey resolved.', 'success');
+      fetchJourney(id);
       fetchTimeline(id);
     } catch (err) {
       addToast(err.response?.data?.message || 'Failed to resolve', 'error');
@@ -130,6 +131,8 @@ export default function JourneyDetailPage() {
   if (!currentJourney) return <div className="p-6 text-center text-slate-500">Journey not found.</div>;
 
   const isActive = ['ACTIVE', 'CHECK_IN_REQUIRED', 'ATTENTION_NEEDED'].includes(currentJourney.status);
+  const isTerminal = ['RESOLVED', 'COMPLETED', 'CANCELLED'].includes(currentJourney.status);
+  const statusLabel = { RESOLVED: 'Journey Resolved', COMPLETED: 'Journey Completed', CANCELLED: 'Journey Cancelled' };
 
   return (
     <div className="p-4 lg:p-6 max-w-4xl mx-auto space-y-5">
@@ -199,9 +202,9 @@ export default function JourneyDetailPage() {
           <div className="space-y-2 text-sm">
             <div className="flex justify-between"><span className="text-slate-400">From</span><span className="text-slate-600 dark:text-slate-300">{currentJourney.startLocation || '--'}</span></div>
             <div className="flex justify-between"><span className="text-slate-400">To</span><span className="text-slate-600 dark:text-slate-300">{currentJourney.destination}</span></div>
-            <div className="flex justify-between"><span className="text-slate-400">Expected Arrival</span><span className="text-slate-600 dark:text-slate-300">{formatTime(currentJourney.expectedArrival)}</span></div>
+            <div className="flex justify-between"><span className="text-slate-400">Expected Arrival</span><span className="text-slate-600 dark:text-slate-300">{formatDateTime(currentJourney.expectedArrival)}</span></div>
             <div className="flex justify-between"><span className="text-slate-400">Check-in Interval</span><span className="text-slate-600 dark:text-slate-300">{currentJourney.checkInIntervalMin} min</span></div>
-            <div className="flex justify-between"><span className="text-slate-400">Started</span><span className="text-slate-600 dark:text-slate-300">{formatTime(currentJourney.startedAt)}</span></div>
+            <div className="flex justify-between"><span className="text-slate-400">Started</span><span className="text-slate-600 dark:text-slate-300">{formatDateTime(currentJourney.startedAt)}</span></div>
           </div>
         </div>
 
@@ -211,9 +214,28 @@ export default function JourneyDetailPage() {
             <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200">Status</h3>
           </div>
           <div className="space-y-2 text-sm">
-            <div className="flex justify-between"><span className="text-slate-400">Last Check-in</span><span className="text-slate-600 dark:text-slate-300">{formatTime(currentJourney.lastCheckIn)}</span></div>
-            <div className="flex justify-between"><span className="text-slate-400">Next Check-in</span><span className="text-slate-600 dark:text-slate-300">{timeRemaining(currentJourney.nextCheckIn) || '--'}</span></div>
-            <div className="flex justify-between"><span className="text-slate-400">Time Remaining</span><span className="text-slate-600 dark:text-slate-300">{timeRemaining(currentJourney.expectedArrival)}</span></div>
+            {isTerminal ? (
+              <>
+                <div className="flex justify-between">
+                  <span className="text-slate-400">Journey Status</span>
+                  <span className={`font-semibold ${
+                    currentJourney.status === 'COMPLETED'
+                      ? 'text-green-600 dark:text-green-400'
+                      : currentJourney.status === 'CANCELLED'
+                      ? 'text-slate-500 dark:text-slate-400'
+                      : 'text-teal-600 dark:text-teal-400'
+                  }`}>{statusLabel[currentJourney.status] || currentJourney.status}</span>
+                </div>
+                <div className="flex justify-between"><span className="text-slate-400">Expected Arrival</span><span className="text-slate-600 dark:text-slate-300">{formatDateTime(currentJourney.expectedArrival)}</span></div>
+                <div className="flex justify-between"><span className="text-slate-400">Started</span><span className="text-slate-600 dark:text-slate-300">{formatDateTime(currentJourney.startedAt)}</span></div>
+              </>
+            ) : (
+              <>
+                <div className="flex justify-between"><span className="text-slate-400">Last Check-in</span><span className="text-slate-600 dark:text-slate-300">{formatTime(currentJourney.lastCheckIn)}</span></div>
+                <div className="flex justify-between"><span className="text-slate-400">Next Check-in</span><span className="text-slate-600 dark:text-slate-300">{timeRemaining(currentJourney.nextCheckIn) || '--'}</span></div>
+                <div className="flex justify-between"><span className="text-slate-400">Time Remaining</span><span className="text-slate-600 dark:text-slate-300">{timeRemaining(currentJourney.expectedArrival)}</span></div>
+              </>
+            )}
             {currentJourney.lastLocation?.lat && (
               <div className="flex justify-between"><span className="text-slate-400">Location</span><span className="text-slate-600 dark:text-slate-300">{currentJourney.lastLocation.lat.toFixed(4)}, {currentJourney.lastLocation.lng.toFixed(4)}</span></div>
             )}
@@ -246,7 +268,7 @@ export default function JourneyDetailPage() {
           </div>
           <div className="space-y-2">
             {currentJourney.guardians.map((g) => (
-              <div key={g._id} className="flex items-center gap-3">
+              <div key={g._id || g} className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-full bg-teal-100 dark:bg-teal-900 flex items-center justify-center text-teal-600 text-sm font-semibold">{g.name?.charAt(0)}</div>
                 <div className="flex-1">
                   <p className="text-sm font-medium text-slate-700 dark:text-slate-200">{g.name}</p>

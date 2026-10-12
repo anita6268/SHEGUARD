@@ -102,6 +102,9 @@ export async function resolveJourney(journeyId, userId) {
     throw Object.assign(new Error('Only EMERGENCY journeys can be resolved'), { statusCode: 400 });
   }
   journey.status = 'RESOLVED';
+  journey.nextCheckIn = null;
+  journey.gracePeriodEnd = null;
+  journey.resolvedAt = new Date();
   await journey.save();
   if (journey.emergency) {
     await Emergency.findByIdAndUpdate(journey.emergency, {

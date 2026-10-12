@@ -96,8 +96,11 @@ const useJourneyStore = create((set, get) => ({
     return result;
   },
 
-  resolveEmergency: async (id) => {
-    const journey = await journeyService.resolveEmergency(id);
+    resolveEmergency: async (id) => {
+    // User-initiated emergency resolution resolves the entire journey.
+    // The backend resolveJourney() clears nextCheckIn and resolves the
+    // associated emergency record, keeping these as distinct backend states.
+    const journey = await journeyService.resolve(id);
     set({ activeJourney: null, currentJourney: journey });
     return journey;
   },
